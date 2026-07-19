@@ -2,31 +2,27 @@ using UnityEngine;
 
 public class BackgroundPulse : MonoBehaviour
 {
-    [Header("Configurações de Cor")]
+    [Header("Configurações da Respiração")]
     public Color baseColor = Color.black;
+    public Color glowColor = new Color(0.1f, 0f, 0.1f); // Cor do brilho
     
-    [Tooltip("A cor que o fundo pisca na batida da música (ex: um rosa ou azul bem escuro)")]
-    public Color flashColor = new Color(0.15f, 0f, 0.15f); // Padrão: um roxo/rosa bem escuro
-    
-    [Tooltip("Velocidade que o fundo demora para voltar a ficar preto")]
-    public float returnSpeed = 5f;
+    [Tooltip("Velocidade da respiração")]
+    public float speed = 2f;
 
     private Camera cam;
 
     void Start()
     {
         cam = GetComponent<Camera>();
-        cam.backgroundColor = baseColor;
     }
 
     void Update()
     {
-        // A cada frame, a câmera tenta voltar suavemente para a cor preta base
-        cam.backgroundColor = Color.Lerp(cam.backgroundColor, baseColor, Time.deltaTime * returnSpeed);
+        float t = (Mathf.Sin(Time.time * speed) + 1f) / 2f;
+        
+        // Interpola suavemente entre a cor base e a cor de brilho
+        cam.backgroundColor = Color.Lerp(baseColor, glowColor, t * 0.8f); // 0.5f limita a intensidade para não piscar forte
     }
 
-    public void Pulse()
-    {
-        cam.backgroundColor = flashColor;
-    }
+    public void Pulse() { } 
 }

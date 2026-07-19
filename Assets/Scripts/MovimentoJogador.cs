@@ -5,6 +5,9 @@ using System.Collections;
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
+    [Header("Visual do Dash")]
+    public TrailRenderer dashTrail;
+
     [Header("Configurações de Movimento")]
     public float moveSpeed = 10f;
     
@@ -46,6 +49,9 @@ public class PlayerController : MonoBehaviour
         visualChild = transform.Find("Visual"); 
         if (visualChild == null) visualChild = transform;
 
+        // Garante que o rastro comece desligado
+        if (dashTrail != null) dashTrail.emitting = false;
+
         isInvincible = false; 
 
         moveAction = new InputAction("Move");
@@ -62,35 +68,25 @@ public class PlayerController : MonoBehaviour
     { 
         moveAction.Enable(); 
         dashAction.Enable(); 
-
-        // ==================================================
-        // SOLUÇÃO DO BUG: LIMPEZA DE VARIÁVEIS AO RESSUSCITAR
-        // ==================================================
         isDashing = false;
         canDash = true;
         isInvincible = false;
         movementInput = Vector2.zero;
 
-        // Zera a velocidade física (se o rb já estiver carregado)
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector2.zero;
-        }
+        if (rb != null) rb.linearVelocity = Vector2.zero;
 
-        // Restaura a escala visual original instantaneamente
         if (visualChild != null && originalScale != Vector3.zero)
         {
             visualChild.localScale = originalScale;
             visualChild.localRotation = Quaternion.identity;
         }
 
-        // Limpa o Trail Renderer (Rastro) se houver um no jogador
-        TrailRenderer rastro = GetComponent<TrailRenderer>();
-        if (rastro != null)
+        // Limpa o rastro ao ativar
+        if (dashTrail != null)
         {
-            rastro.Clear();
+            dashTrail.Clear();
+            dashTrail.emitting = false;
         }
-        // ==================================================
     }
 
     void OnDisable() 
@@ -102,7 +98,6 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (isDashing) return;
-
         movementInput = moveAction.ReadValue<Vector2>().normalized;
 
         if (dashAction.WasPressedThisFrame() && canDash && movementInput != Vector2.zero)
@@ -112,7 +107,6 @@ public class PlayerController : MonoBehaviour
         
         float limiteX = 8.5f; 
         float limiteY = 4.8f; 
-
         Vector3 posicaoAtual = transform.position;
         posicaoAtual.x = Mathf.Clamp(posicaoAtual.x, -limiteX, limiteX);
         posicaoAtual.y = Mathf.Clamp(posicaoAtual.y, -limiteY, limiteY);
@@ -123,16 +117,10 @@ public class PlayerController : MonoBehaviour
     {
         if (!isDashing)
         {
-            // Descobre qual é a velocidade que o jogador QUER ter
             Vector2 targetVelocity = movementInput * moveSpeed;
-            
-            // Decide se estamos pisando no acelerador ou no freio
             float taxaDeMudanca = (movementInput.magnitude > 0) ? aceleracao : desaceleracao;
-            
-            // Empurra a velocidade atual em direção à velocidade desejada suavemente!
             rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, targetVelocity, Time.fixedDeltaTime * taxaDeMudanca);
         }
-
         AnimateVfx();
     }
 
@@ -148,26 +136,13 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        float targetStretch;
-        float currentMaxSpeed;
-
-        if (isDashing)
-        {
-            targetStretch = dashStretchFactor;
-            currentMaxSpeed = dashSpeed;
-        }
-        else
-        {
-            targetStretch = walkStretchFactor;
-            currentMaxSpeed = moveSpeed;
-        }
-
+        float targetStretch = isDashing ? dashStretchFactor : walkStretchFactor;
+        float currentMaxSpeed = isDashing ? dashSpeed : moveSpeed;
         float speedPercent = currentSpeed / currentMaxSpeed;
         float stretchEffect = Mathf.Lerp(1f, targetStretch, speedPercent);
         float squashEffect = 1f / stretchEffect;
 
         Vector3 targetScaleVector = new Vector3(originalScale.x * stretchEffect, originalScale.y * squashEffect, originalScale.z);
-
         float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
         Quaternion targetRotation = Quaternion.Euler(0, 0, angle);
 
@@ -181,9 +156,22 @@ public class PlayerController : MonoBehaviour
         isDashing = true;
         isInvincible = true;
 
+        // --- LIGA APENAS O TRAIL RENDERER ---
+        if (dashTrail != null)
+        {
+            dashTrail.Clear();
+            dashTrail.emitting = true;
+        }
+
         rb.linearVelocity = movementInput * dashSpeed;
 
         yield return new WaitForSeconds(dashDuration);
+
+        // --- DESLIGA O TRAIL RENDERER ---
+        if (dashTrail != null)
+        {
+            dashTrail.emitting = false;
+        }
 
         isDashing = false;
         isInvincible = false;

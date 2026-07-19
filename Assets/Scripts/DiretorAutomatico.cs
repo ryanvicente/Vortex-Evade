@@ -8,15 +8,20 @@ public class DiretorAutomatico : MonoBehaviour
     [Header("Coreografia")]
     public AudioSource musica;
 
-    [Header("Telas e Jogador (Para liberar o jogo)")]
+    [Header("Telas e Menus")]
+    [Tooltip("O seu menu inicial de Escolher Música ou Voltar (Crie um objeto vazio e coloque os botões dentro!)")]
+    public GameObject painelSelecaoMusica; 
     [Tooltip("Arraste a sua tela preta de Carregamento aqui")]
     public GameObject painelDeCarregamento;
     [Tooltip("Arraste a sua tela de Fim de Jogo aqui")]
     public GameObject painelGameOver;
-    [Tooltip("Arraste o seu Player aqui")]
-    public GameObject jogadorPrincipal;
+
+    [Header("Controle do Gerenciador Base")]
+    public GerenciadorFase gerenciadorOriginal;
+    private bool aguardandoLargada = false;
 
     [Header("Conexão com o Jogador")]
+    public GameObject jogadorPrincipal;
     public JogadorVida statusDoJogador; 
     
     [Header("Interface (UI)")]
@@ -35,6 +40,39 @@ public class DiretorAutomatico : MonoBehaviour
     private List<GeradorFaseIA.Ataque> ataquesAgendados = new List<GeradorFaseIA.Ataque>();
     private bool faseAtiva = false;
     private int indiceAtual = 0; 
+    private bool musicaPausadaPeloSistema = false;
+
+    void Awake()
+    {
+        // Acha o Gerenciador na cena automaticamente
+        if (gerenciadorOriginal == null) 
+            gerenciadorOriginal = GetComponent<GerenciadorFase>();
+
+        // Desliga o Gerenciador no milissegundo 0
+        if (gerenciadorOriginal != null)
+        {
+            gerenciadorOriginal.enabled = false;
+            
+            if (gerenciadorOriginal.telaInicio != null) 
+                gerenciadorOriginal.telaInicio.SetActive(false); 
+        }
+    }
+
+void Start()
+    {
+        // Só o Menu de Seleção de música (Carregar/Voltar) fica visível
+        if (painelSelecaoMusica != null) painelSelecaoMusica.SetActive(true);
+        
+        // Esconde a tela preta de IA carregando
+        if (painelDeCarregamento != null) painelDeCarregamento.SetActive(false);
+
+
+        // ESCONDE O JOGADOR NO MENU INICIAL!
+        if (jogadorPrincipal != null) 
+        {
+            jogadorPrincipal.SetActive(false);
+        }
+    }
 
     public void DefinirEExecutarFase(GeradorFaseIA.Ataque[] novosAtaques)
     {
@@ -45,8 +83,9 @@ public class DiretorAutomatico : MonoBehaviour
         faseAtiva = true;
         indiceAtual = 0;
         
-        // Esconde a tela de espera, liga e centraliza o Player!
+        // A IA terminou de pensar! Esconde a tela de carregamento...
         if (painelDeCarregamento != null) painelDeCarregamento.SetActive(false);
+        
         if (jogadorPrincipal != null) 
         {
             jogadorPrincipal.SetActive(true);
@@ -56,17 +95,95 @@ public class DiretorAutomatico : MonoBehaviour
         if (musica != null)
         {
             musica.Stop();
-            
-            // === TIRA O ABAFADO E SOLTA O SOM ORIGINAL ===
             AudioLowPassFilter filtro = musica.GetComponent<AudioLowPassFilter>();
             if (filtro != null) filtro.enabled = false;
-            
             AudioListener.volume = 1f; 
-            musica.Play();
+            
+            musica.time = 0f; 
         }
-        
-        Debug.Log($"<color=cyan>Diretor Automático: Coreografia da IA carregada!</color>");
+
+        // A fase está pronta. Religamos o Gerenciador Original
+        if (gerenciadorOriginal != null)
+        {
+            gerenciadorOriginal.enabled = true; 
+        }
+
+        // Avisa o nosso próprio Update que estamos só esperando o jogador apertar a tecla
+        aguardandoLargada = true;
+        Debug.Log($"<color=cyan>Diretor Automático: IA pronta! Passando o bastão pro Gerenciador.</color>");
     }
+
+void Update()
+    {
+        // Se a IA ainda está carregando a música, não faz NADA
+        if (!faseAtiva) return;
+
+        // Aguarda o jogador dar a largada inicial
+        if (aguardandoLargada)
+        {
+            if (UnityEngine.InputSystem.Keyboard.current.anyKey.wasPressedThisFrame)
+            {
+                aguardandoLargada = false;
+                if (musica != null) musica.Play();
+            }
+            return;
+        }
+
+        // ==========================================
+        // 3. DETECTOR DE PAUSE INDEPENDENTE
+        // ==========================================
+        if (Time.timeScale <= 0f)
+        {
+            if (musica != null && musica.isPlaying)
+            {
+                musica.Pause();
+                musicaPausadaPeloSistema = true;
+            }
+            return; // Bloqueia tudo enquanto estiver pausado
+        }
+        else if (musicaPausadaPeloSistema) 
+        {
+            if (musica != null) musica.UnPause();
+            musicaPausadaPeloSistema = false;
+        }
+
+
+        // GATILHO DE VITÓRIA
+        if (musica != null && !musica.isPlaying)
+        {
+            faseAtiva = false; // Trava a IA
+            
+            if (gerenciadorOriginal != null)
+            {
+                gerenciadorOriginal.DeclararVitoria();
+            }
+            return; // Encerra o Update para não tentar atirar mais nada
+        }
+
+
+        // ROTINA NORMAL DE GAMEPLAY
+
+        if (textoTempoMusica != null)
+        {
+            textoTempoMusica.text = "Tempo: " + musica.time.ToString("0.00") + "s";
+        }
+
+        CalcularDificuldadeDinamica();
+
+        // O Spawn de Ataques (Anti-Buffer continua aqui)
+        while (indiceAtual < ataquesAgendados.Count && musica.time >= ataquesAgendados[indiceAtual].tempo)
+        {
+            float atrasoDoAtaque = musica.time - ataquesAgendados[indiceAtual].tempo;
+
+            if (atrasoDoAtaque < 1.0f)
+            {
+                LancarDesafioUnico(ataquesAgendados[indiceAtual].idAtaque);
+            }
+
+            indiceAtual++; 
+        }
+    }
+
 
     public void ReiniciarFaseAtual()
     {
@@ -109,29 +226,7 @@ public class DiretorAutomatico : MonoBehaviour
         }
     }
 
-    void Update()
-    {
-        if (musica == null || !musica.isPlaying || !faseAtiva) return;
-
-        if (textoTempoMusica != null)
-        {
-            textoTempoMusica.text = "Tempo: " + musica.time.ToString("0.00") + "s";
-        }
-
-        CalcularDificuldadeDinamica();
-
-        // Dispara o padrão no momento exato agendado pela IA
-        while (indiceAtual < ataquesAgendados.Count && musica.time >= ataquesAgendados[indiceAtual].tempo)
-        {
-            LancarDesafioUnico(ataquesAgendados[indiceAtual].idAtaque);
-            indiceAtual++; 
-        }
-        
-        if (indiceAtual >= ataquesAgendados.Count && !musica.isPlaying)
-        {
-            faseAtiva = false;
-        }
-    }
+    
 
     private void CalcularDificuldadeDinamica()
     {

@@ -32,7 +32,7 @@ public class TelaDeDerrota : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-public void BotaoReiniciar()
+    public void BotaoReiniciar()
     {
         //Esconde a tela de Game Over e despausa o jogo
         if (painelGameOver != null) painelGameOver.SetActive(false);
@@ -50,6 +50,16 @@ public void BotaoReiniciar()
             musica.Play();
         }
 
+        // ==========================================
+        // RESSUSCITA O JOGADOR
+        // ==========================================
+        JogadorVida vidaDoJogador = FindAnyObjectByType<JogadorVida>();
+        if (vidaDoJogador != null)
+        {
+            vidaDoJogador.ReviverJogador();
+        }
+        // ==========================================
+
         //Procura quem está mandando na fase atual
         
         // Tenta achar o Diretor de Desafios (Fase do JSON)
@@ -57,7 +67,7 @@ public void BotaoReiniciar()
         if (diretorDesafios != null)
         {
             diretorDesafios.ReiniciarFaseAtual();
-            return; // Achou e reiniciou! Para a função por aqui.
+            return;
         }
 
         // Se não achou, tenta achar o Diretor Automático (Fase da IA)
@@ -71,6 +81,7 @@ public void BotaoReiniciar()
         // Se chegou aqui, significa que a cena não tem nenhum dos dois
         Debug.LogError("Erro: Nenhum Diretor (nem de Desafios, nem Automático) foi encontrado na cena!");
     }
+
     public void BotaoOutraMusica()
     {
         //Apaga a música salva da memória da Unity!
@@ -90,6 +101,7 @@ public void BotaoReiniciar()
         
         SceneManager.LoadScene("MenuPrincipal"); 
     }
+
     public void BotaoTrocarMusica()
     {
         //Apaga a música salva da memória (problemas de reiniciar a mesma musica antiga)
@@ -98,7 +110,7 @@ public void BotaoReiniciar()
         //Despausa o tempo
         Time.timeScale = 1f;
         
-        //Reinicia a fase (como a memória está vazia, o menu vai aparecer de novo!)
+        //Reinicia a fase
         UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
 }

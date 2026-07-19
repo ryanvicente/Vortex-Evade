@@ -25,7 +25,7 @@ public class AudioAnalyzer_automatico : MonoBehaviour
     private bool analisando = false;
     private Queue<float> historicoDeVolume = new Queue<float>();
 
-    // --- VARIÁVEIS PARA O LAUDO DA IA ---
+    // --- VARIÁVEIS PARA A IA ---
     private float somaVolumeGeral = 0f;
     private int framesDeAnalise = 0;
 
@@ -55,7 +55,7 @@ public class AudioAnalyzer_automatico : MonoBehaviour
             audioSource.mute = false;
             AudioListener.volume = 1f;
             
-            // Pega o seu filtro abafado e liga ele para a música ficar com cara de "loading"
+            // Pega o filtro abafado e liga ele para a música ficar com cara de "loading"
             AudioLowPassFilter filtro = audioSource.GetComponent<AudioLowPassFilter>();
             if (filtro != null) filtro.enabled = true;
 
@@ -82,7 +82,7 @@ public class AudioAnalyzer_automatico : MonoBehaviour
         float[] spectrum = new float[64];
         audioSource.GetSpectrumData(spectrum, 0, FFTWindow.Rectangular);
 
-        //Calcula a energia (volume bruto) do frame atual
+        //Calcula o volume do frame atual
         float volumeAtual = 0f;
         for (int i = 0; i < spectrum.Length; i++)
         {
@@ -119,7 +119,7 @@ public class AudioAnalyzer_automatico : MonoBehaviour
     {
         analisando = false;
         
-        // 1. Cálculos de Inteligência: BPM e Energia da Música
+        // 1. Cálculos de Inteligência: BPM e volume da Música
         float duracaoMusica = audioSource.clip != null ? audioSource.clip.length : 1f;
         float bpmAproximado = (temposBatidas.Count / duracaoMusica) * 60f;
         float volumeMedio = somaVolumeGeral / Mathf.Max(1, framesDeAnalise);

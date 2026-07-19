@@ -6,35 +6,40 @@ using System.Collections.Generic;
 
 public class GeradorFaseIA : MonoBehaviour
 {
+    [Header("Telas de Falha")]
+    [Tooltip("Arraste o seu novo painel de erro aqui")]
+    public GameObject painelDeErro; 
+    [Tooltip("Arraste o painel de loading para podermos desligá-lo")]
+    public GameObject painelDeCarregamento;
     [Header("Configuração da IA")]
     [Tooltip("Cole aqui a API Key gerada no Google AI Studio")]
     public string apiKeyDaIA = ""; // Cole a chave no Inspector
 
-    // --- SISTEMA DE REDUNDÂNCIA DE MODELOS (CAMADA GRATUITA) ---
+    // --- SISTEMA DE REDUNDÂNCIA DE MODELOS---
     // Ordem de prioridade: Dos mais rápidos/leves para os mais pesados.
 private string[] modelosGemini = new string[]
     {
-        // 1. A Linha de Frente (Modelos ultrarrápidos e com limites gigantes)
+        // A Linha de Frente (Modelos ultrarrápidos e com limites gigantes)
         "gemini-2.5-flash-lite",
         "gemini-2.5-flash",
         "gemini-2.0-flash-lite",
         "gemini-2.0-flash",
         
-        // 2. Os Apontadores Automáticos (O Google sempre aponta estes para o servidor mais vazio)
+        // Os Apontadores Automáticos (O Google sempre aponta estes para o servidor mais vazio)
         "gemini-flash-lite-latest",
         "gemini-flash-latest",
         
-        // 3. A Nova Geração / Previews (Rápidos e servem como ótimo backup)
+        // A Nova Geração / Previews (Rápidos e servem como ótimo backup)
         "gemini-3.5-flash",
         "gemini-3.1-flash-lite",
         "gemini-3.1-flash-lite-preview",
         "gemini-3-flash-preview",
 
-        // 4. Versões Específicas Fixas (Se tudo mudar, esses nomes nunca mudam)
+        // Versões Específicas Fixas (Se tudo mudar, esses nomes nunca mudam)
         "gemini-2.0-flash-001",
         "gemini-2.0-flash-lite-001",
 
-        // 5. A Artilharia Pesada (Modelos "Pro" - São perfeitos, mas o limite grátis esgota rápido)
+        // A Artilharia Pesada (Modelos "Pro" - São perfeitos, mas o limite grátis esgota rápido)
         "gemini-pro-latest",
         "gemini-2.5-pro",
         "gemini-3.1-pro-preview",
@@ -44,7 +49,7 @@ private string[] modelosGemini = new string[]
     [TextArea(5, 10)]
     public string instrucoesDaFase = "Os combos abaixo serão enviados para a IA construir a fase.";
 
-    // O catálogo gigante com os 150 combos formatados para o C#
+    // O catálogo com os 150 combos
     private string catalogoDeCombinaacoes = @"
 // ==========================================
 //ENCURRALAR E PUNIR (Prende, depois atira)
@@ -67,8 +72,6 @@ private string[] modelosGemini = new string[]
 { ""tempo"": 0.0, ""idAtaque"": 17 }, { ""tempo"": 1.5, ""idAtaque"": 45 },
 // 9
 { ""tempo"": 0.0, ""idAtaque"": 17 }, { ""tempo"": 1.5, ""idAtaque"": 10 },
-// 10
-{ ""tempo"": 0.0, ""idAtaque"": 17 }, { ""tempo"": 1.5, ""idAtaque"": 34 },
 // 11
 { ""tempo"": 0.0, ""idAtaque"": 46 }, { ""tempo"": 1.5, ""idAtaque"": 20 },
 // 12
@@ -104,9 +107,9 @@ private string[] modelosGemini = new string[]
 // 25
 { ""tempo"": 0.0, ""idAtaque"": 43 }, { ""tempo"": 1.0, ""idAtaque"": 8 },
 // 26
-{ ""tempo"": 0.0, ""idAtaque"": 42 }, { ""tempo"": 1.0, ""idAtaque"": 34 },
+{ ""tempo"": 0.0, ""idAtaque"": 42 }, { ""tempo"": 1.0, ""idAtaque"": 45 },
 // 27
-{ ""tempo"": 0.0, ""idAtaque"": 43 }, { ""tempo"": 1.0, ""idAtaque"": 34 },
+{ ""tempo"": 0.0, ""idAtaque"": 43 }, { ""tempo"": 1.0, ""idAtaque"": 48 },
 // 28
 { ""tempo"": 0.0, ""idAtaque"": 42 }, { ""tempo"": 1.0, ""idAtaque"": 40 },
 // 29
@@ -120,7 +123,7 @@ private string[] modelosGemini = new string[]
 // 31
 { ""tempo"": 0.0, ""idAtaque"": 7 }, { ""tempo"": 1.5, ""idAtaque"": 20 },
 // 32
-{ ""tempo"": 0.0, ""idAtaque"": 7 }, { ""tempo"": 1.5, ""idAtaque"": 34 },
+{ ""tempo"": 0.0, ""idAtaque"": 7 }, { ""tempo"": 1.5, ""idAtaque"": 16 },
 // 33
 { ""tempo"": 0.0, ""idAtaque"": 7 }, { ""tempo"": 1.5, ""idAtaque"": 35 },
 // 34
@@ -146,7 +149,7 @@ private string[] modelosGemini = new string[]
 // 44
 { ""tempo"": 0.0, ""idAtaque"": 48 }, { ""tempo"": 1.5, ""idAtaque"": 10 },
 // 45
-{ ""tempo"": 0.0, ""idAtaque"": 48 }, { ""tempo"": 1.5, ""idAtaque"": 34 },
+{ ""tempo"": 0.0, ""idAtaque"": 48 }, { ""tempo"": 1.5, ""idAtaque"": 33 },
 
 // ==========================================
 // TESTE DE DASH (Dois ataques simultâneos cruzados)
@@ -326,15 +329,15 @@ private string[] modelosGemini = new string[]
 // GIGANTES + MINI TIROS (Massivo + Rápido)
 // ==========================================
 // 121
-{ ""tempo"": 0.0, ""idAtaque"": 34 }, { ""tempo"": 0.5, ""idAtaque"": 12 },
+{ ""tempo"": 0.0, ""idAtaque"": 15 }, { ""tempo"": 0.5, ""idAtaque"": 12 },
 // 122
-{ ""tempo"": 0.0, ""idAtaque"": 34 }, { ""tempo"": 0.5, ""idAtaque"": 13 },
+{ ""tempo"": 0.0, ""idAtaque"": 16 }, { ""tempo"": 0.5, ""idAtaque"": 13 },
 // 123
-{ ""tempo"": 0.0, ""idAtaque"": 34 }, { ""tempo"": 0.5, ""idAtaque"": 1 },
+{ ""tempo"": 0.0, ""idAtaque"": 11 }, { ""tempo"": 0.5, ""idAtaque"": 1 },
 // 124
-{ ""tempo"": 0.0, ""idAtaque"": 34 }, { ""tempo"": 0.5, ""idAtaque"": 22 },
+{ ""tempo"": 0.0, ""idAtaque"": 20 }, { ""tempo"": 0.5, ""idAtaque"": 22 },
 // 125
-{ ""tempo"": 0.0, ""idAtaque"": 34 }, { ""tempo"": 0.5, ""idAtaque"": 45 },
+{ ""tempo"": 0.0, ""idAtaque"": 44 }, { ""tempo"": 0.5, ""idAtaque"": 45 },
 // 126
 { ""tempo"": 0.0, ""idAtaque"": 20 }, { ""tempo"": 0.5, ""idAtaque"": 12 },
 // 127
@@ -437,7 +440,7 @@ REGRAS MATEMÁTICAS E DE JUSTIÇA (MUITO IMPORTANTES):
 1. INÍCIO: No catálogo, o 'tempo' 0.0 representa o início do combo.
 2. SOMA: Escolha uma batida e SOME o valor dela aos ataques do combo. Ex: Combo 1 na batida de 4.5s vira: {""tempo"": 4.5, ""idAtaque"": 9}, {""tempo"": 6.0, ""idAtaque"": 3}.
 3. COOLDOWN (JUSTIÇA): NUNCA sobreponha combos! Se você colocar um combo na batida de 10.0s, IGNORE as batidas logo em seguida. Deixe um intervalo VAZIO de pelo menos 1 a 2 segundos de 'respiro' entre o fim de um combo e o início do próximo.
-4. QUANTIDADE: NÃO use todas as batidas fornecidas! Ignore 50% das batidas. Escolha apenas pontos espaçados e estratégicos para criar um fluxo de jogo divertido, não um caos de tela cheia.
+4. QUANTIDADE: NÃO use todas as batidas fornecidas! Ignore 45% das batidas. Escolha apenas pontos espaçados e estratégicos para criar um fluxo de jogo divertido, não um caos de tela cheia.
 5. PROGRESSÃO: Use combos curtos (2 ataques) no início e combos maiores apenas nos minutos finais.
 6. FORMATO: Responda APENAS com um objeto JSON válido, contendo a lista 'ataques', sem nenhuma marcação markdown ou aspas triplas.
 Formato exato esperado: {""ataques"":[{""tempo"":1.2, ""idAtaque"":9},{""tempo"":2.7, ""idAtaque"":3}]}";
@@ -472,6 +475,7 @@ Formato exato esperado: {""ataques"":[{""tempo"":1.2, ""idAtaque"":9},{""tempo""
                     // DEU CERTO! Processa os dados e interrompe o loop de tentativas
                     sucessoGlobal = true;
                     Debug.Log($"<color=green><b>Sucesso! Fase gerada usando o modelo {modeloAtual}.</b></color>");
+                    Debug.Log($"<color=yellow>RESPOSTA BRUTA DA IA:</color>\n{request.downloadHandler.text}");
                     ProcessarRespostaDaIA(request.downloadHandler.text);
                     break; 
                 }
@@ -486,11 +490,11 @@ Formato exato esperado: {""ataques"":[{""tempo"":1.2, ""idAtaque"":9},{""tempo""
             }
         }
 
-        // SE TODOS OS MODELOS FALHAREM: Ativa o Plano B para não travar o jogo!
+        // SE TODOS OS MODELOS FALHAREM
         if (!sucessoGlobal)
         {
             Debug.LogError("<color=red><b>Falha Crítica: Todos os modelos do Gemini falharam ou você está sem internet!</b></color>");
-            AtivarPlanoB();
+            MostrarTelaDeErro();
         }
     }
 
@@ -498,19 +502,51 @@ Formato exato esperado: {""ataques"":[{""tempo"":1.2, ""idAtaque"":9},{""tempo""
     {
         try
         {
+            // Extrai o texto da resposta do Gemini
             GeminiResponse respostaGoogle = JsonUtility.FromJson<GeminiResponse>(jsonBrutoDoGoogle);
             string textoInternoIA = respostaGoogle.candidates[0].content.parts[0].text;
 
+            // Limpa as crases e a palavra json que o Gemini costuma colocar
             textoInternoIA = textoInternoIA.Replace("```json", "").Replace("```", "").Trim();
             RespostaFase fasePronta = JsonUtility.FromJson<RespostaFase>(textoInternoIA);
 
+            // FILTRO DE LIMPEZA E BALANCEAMENTO
+
+            if (fasePronta != null && fasePronta.ataques != null)
+            {
+                // Coloca tudo em ordem de tempo (do menor para o maior)
+                List<GeradorFaseIA.Ataque> listaOrdenada = new List<GeradorFaseIA.Ataque>(fasePronta.ataques);
+                listaOrdenada.Sort((a, b) => a.tempo.CompareTo(b.tempo));
+
+                List<GeradorFaseIA.Ataque> listaLimpa = new List<GeradorFaseIA.Ataque>();
+                float ultimoTempoAceito = -99f;
+                
+                // Tempo mínimo de sobrevivência entre um ataque e outro
+                float tempoMinimoEntreAtaques = 1.2f; 
+
+                foreach (var ataqueAtual in listaOrdenada)
+                {
+                    // Se o ataque atual tem uma distância segura do último que passou pelo filtro
+                    if (ataqueAtual.tempo >= ultimoTempoAceito + tempoMinimoEntreAtaques)
+                    {
+                        listaLimpa.Add(ataqueAtual);
+                        ultimoTempoAceito = ataqueAtual.tempo;
+                    }
+                }
+
+                Debug.Log($"<color=yellow>Filtro Ativado:</color> A IA mandou {fasePronta.ataques.Length} ataques caóticos. Nós filtramos para {listaLimpa.Count} ataques jogáveis.");
+
+                // Substitui a lista de ataques original bagunçada pela lista limpa
+                fasePronta.ataques = listaLimpa.ToArray();
+            }
+            // ==========================================
+
             Debug.Log("<color=green><b>Combos Coreografados com Sucesso! Enviando ao Diretor...</b></color>");
 
-            // Mantive o DiretorAutomatico do seu código original, 
-            // mas caso use o DiretorDeDesafios no modo manual, o script se adapta!
             DiretorAutomatico diretorAuto = FindAnyObjectByType<DiretorAutomatico>();
             if (diretorAuto != null)
             {
+                // Agora o Diretor recebe o array já filtrado e ordenado
                 diretorAuto.DefinirEExecutarFase(fasePronta.ataques);
                 return;
             }
@@ -525,28 +561,36 @@ Formato exato esperado: {""ataques"":[{""tempo"":1.2, ""idAtaque"":9},{""tempo""
         catch (System.Exception e)
         {
             Debug.LogError("Erro ao processar JSON da IA. Tentando carregar Plano B de emergência: " + e.Message);
-            AtivarPlanoB();
+            MostrarTelaDeErro();
         }
     }
 
-    private void AtivarPlanoB()
+    // Essa função desliga o minigame e mostra a tela de Erro
+    private void MostrarTelaDeErro()
     {
-        Debug.LogWarning("[GeradorIA] Ativando Fase de Emergência Offline (Plano B)...");
-
-        // Cria uma lista de ataques simples na mão para o jogo não travar
-        Ataque[] ataquesDeEmergencia = new Ataque[]
+        Debug.LogError("Falha crítica ao carregar IA. Mostrando tela de erro ao jogador.");
+        
+        // Esconde a tela de carregamento (e o minigame junto)
+        if (painelDeCarregamento != null) 
         {
-            new Ataque { tempo = 2.0f, idAtaque = 0 },
-            new Ataque { tempo = 5.0f, idAtaque = 5 },
-            new Ataque { tempo = 8.5f, idAtaque = 12 },
-            new Ataque { tempo = 12.0f, idAtaque = 20 },
-            new Ataque { tempo = 15.5f, idAtaque = 34 }
-        };
-
-        DiretorAutomatico diretor = FindAnyObjectByType<DiretorAutomatico>();
-        if (diretor != null)
-        {
-            diretor.DefinirEExecutarFase(ataquesDeEmergencia);
+            painelDeCarregamento.SetActive(false);
         }
+
+        // Mostra a tela de erro com o botão de voltar
+        if (painelDeErro != null) 
+        {
+            painelDeErro.SetActive(true);
+        }
+
+        // Garante que o tempo está a correr normal para o jogador poder clicar
+        Time.timeScale = 1f; 
+    }
+
+    // Essa função será chamada pelo botão da sua nova tela
+    public void BotaoVoltarParaMenuDeFases()
+    {
+        Time.timeScale = 1f;
+        // Substitua pelo nome exato da cena de menu/seleção
+        UnityEngine.SceneManagement.SceneManager.LoadScene("SelecaoFases"); 
     }
 }

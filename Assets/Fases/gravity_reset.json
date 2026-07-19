@@ -1,0 +1,123 @@
+{
+  "eventos": [
+    { "tempo": 0.06, "idAtaque": 9 },
+    { "tempo": 0.06, "idAtaque": 3 },
+    
+    { "tempo": 2.56, "idAtaque": 17 },
+    { "tempo": 2.56, "idAtaque": 1 },
+    
+    { "tempo": 5.07, "idAtaque": 42 },
+    { "tempo": 5.07, "idAtaque": 13 },
+    
+    { "tempo": 8.07, "idAtaque": 7 },
+    { "tempo": 8.07, "idAtaque": 20 },
+    
+    { "tempo": 10.59, "idAtaque": 23 },
+    { "tempo": 10.59, "idAtaque": 19 },
+    
+    { "tempo": 13.09, "idAtaque": 8 },
+    { "tempo": 13.09, "idAtaque": 12 },
+    
+    { "tempo": 16.10, "idAtaque": 2 },
+    { "tempo": 16.10, "idAtaque": 10 },
+    
+    { "tempo": 18.61, "idAtaque": 12 },
+    { "tempo": 18.61, "idAtaque": 13 },
+    { "tempo": 18.61, "idAtaque": 1 },
+    
+    { "tempo": 21.12, "idAtaque": 42 },
+    { "tempo": 21.12, "idAtaque": 43 },
+    { "tempo": 21.12, "idAtaque": 20 },
+    
+    { "tempo": 24.12, "idAtaque": 28 },
+    { "tempo": 24.12, "idAtaque": 29 },
+    
+    { "tempo": 26.89, "idAtaque": 15 },
+    { "tempo": 26.89, "idAtaque": 12 },
+    
+    { "tempo": 29.55, "idAtaque": 43 },
+    { "tempo": 29.55, "idAtaque": 12 },
+    
+    { "tempo": 32.15, "idAtaque": 21 },
+    { "tempo": 32.15, "idAtaque": 20 },
+    
+    { "tempo": 34.93, "idAtaque": 10 },
+    { "tempo": 34.93, "idAtaque": 28 },
+    
+    { "tempo": 37.52, "idAtaque": 32 },
+    { "tempo": 37.52, "idAtaque": 33 },
+    { "tempo": 37.52, "idAtaque": 22 },
+    
+    { "tempo": 40.17, "idAtaque": 17 },
+    { "tempo": 40.17, "idAtaque": 7 },
+    { "tempo": 40.17, "idAtaque": 20 },
+    
+    { "tempo": 42.68, "idAtaque": 37 },
+    { "tempo": 42.68, "idAtaque": 28 },
+    
+    { "tempo": 45.19, "idAtaque": 44 },
+    { "tempo": 45.19, "idAtaque": 45 },
+    
+    { "tempo": 47.69, "idAtaque": 2 },
+    { "tempo": 47.69, "idAtaque": 23 },
+    
+    { "tempo": 50.20, "idAtaque": 8 },
+    { "tempo": 50.20, "idAtaque": 1 },
+    { "tempo": 50.20, "idAtaque": 20 },
+    
+    { "tempo": 52.71, "idAtaque": 2 },
+    { "tempo": 52.71, "idAtaque": 10 },
+    { "tempo": 52.71, "idAtaque": 20 },
+    
+    { "tempo": 55.23, "idAtaque": 11 },
+    { "tempo": 55.23, "idAtaque": 23 },
+    
+    { "tempo": 57.97, "idAtaque": 48 },
+    { "tempo": 57.97, "idAtaque": 3 },
+    
+    { "tempo": 60.53, "idAtaque": 46 },
+    { "tempo": 60.53, "idAtaque": 12 },
+    
+    { "tempo": 63.24, "idAtaque": 30 },
+    { "tempo": 63.24, "idAtaque": 22 },
+    { "tempo": 63.24, "idAtaque": 35 },
+    
+    { "tempo": 66.02, "idAtaque": 48 },
+    { "tempo": 66.02, "idAtaque": 1 },
+    { "tempo": 66.02, "idAtaque": 47 },
+    
+    { "tempo": 69.07, "idAtaque": 20 },
+    { "tempo": 69.07, "idAtaque": 12 },
+    
+    { "tempo": 72.02, "idAtaque": 45 },
+    { "tempo": 72.02, "idAtaque": 25 },
+    
+    { "tempo": 74.78, "idAtaque": 46 },
+    { "tempo": 74.78, "idAtaque": 1 },
+    
+    { "tempo": 77.30, "idAtaque": 48 },
+    { "tempo": 77.30, "idAtaque": 33 },
+    
+    { "tempo": 80.29, "idAtaque": 4 },
+    { "tempo": 80.29, "idAtaque": 14 },
+    { "tempo": 80.29, "idAtaque": 3 },
+    
+    { "tempo": 83.04, "idAtaque": 46 },
+    { "tempo": 83.04, "idAtaque": 45 },
+    
+    { "tempo": 85.64, "idAtaque": 9 },
+    { "tempo": 85.64, "idAtaque": 5 },
+    
+    { "tempo": 88.82, "idAtaque": 42 },
+    { "tempo": 88.82, "idAtaque": 18 },
+    
+    { "tempo": 91.33, "idAtaque": 21 },
+    { "tempo": 91.33, "idAtaque": 3 },
+    
+    { "tempo": 94.08, "idAtaque": 44 },
+    { "tempo": 94.08, "idAtaque": 3 },
+    
+    { "tempo": 96.83, "idAtaque": 20 },
+    { "tempo": 96.83, "idAtaque": 22 }
+  ]
+}

@@ -44,6 +44,8 @@ public class DiretorDeDesafios : MonoBehaviour
     private PartituraJSON partitura;
     private int indiceAtual = 0; 
     public bool faseAtiva = true;
+    
+    private bool musicaJaComecou = false; 
 
     void Start()
     {
@@ -60,15 +62,41 @@ public class DiretorDeDesafios : MonoBehaviour
 
     void Update()
     {
+
+        if (Time.timeScale == 0f) return;
+
+        // SISTEMA DE VITÓRIA
+
+        if (musica != null)
+        {
+            // Registra que o jogador deu a largada e a música começou a tocar
+            if (musica.isPlaying && !musicaJaComecou)
+            {
+                musicaJaComecou = true;
+            }
+
+            // Se a música já estava tocando, mas agora parou
+            if (musicaJaComecou && !musica.isPlaying)
+            {
+                musicaJaComecou = false; // Trava para não chamar vitória duas vezes
+                
+                GerenciadorFase gerenciador = FindAnyObjectByType<GerenciadorFase>();
+                if (gerenciador != null)
+                {
+                    gerenciador.DeclararVitoria();
+                }
+                return; // Encerra o Update aqui, pois a fase acabou!
+            }
+        }
+
+        // Se a música ainda não começou ou está pausada, ignora o spawn de ataques
         if (musica == null || !musica.isPlaying || partitura == null) return;
         
-        // --- CÓDIGO NOVO DO CRONÔMETRO ---
+        // --- CÓDIGO DO CRONÔMETRO ---
         if (textoTempoMusica != null)
         {
-            // Formata o tempo para mostrar duas casas decimais
             textoTempoMusica.text = "Tempo: " + musica.time.ToString("0.00") + "s";
         }
-        // ---------------------------------
 
         CalcularDificuldadeDinamica();
 
@@ -84,41 +112,39 @@ public class DiretorDeDesafios : MonoBehaviour
 
     public void ReiniciarFaseAtual()
     {
-        //Para todas as corrotinas de ataques que ainda estavam na fila de espera!
         StopAllCoroutines();
 
-        //Apaga tudo que tiver o script de obstáculo
         ObstaculoAvancado[] obstaculosAntigos = FindObjectsByType<ObstaculoAvancado>(FindObjectsSortMode.None);
         foreach (ObstaculoAvancado obs in obstaculosAntigos)
         {
             if (obs != null) Destroy(obs.gameObject);
         }
 
-        //Apaga qualquer coisa que tenha a tag "Inimigo" (Garante que os rastros sumam)
         GameObject[] lixoNaTela = GameObject.FindGameObjectsWithTag("Inimigo");
         foreach (GameObject lixo in lixoNaTela)
         {
             if (lixo != null) Destroy(lixo);
         }
 
-        //Revive o jogador no centro da tela
         if (jogadorPrincipal != null)
         {
             jogadorPrincipal.SetActive(true);
             jogadorPrincipal.transform.position = Vector2.zero;
         }
 
-        //Reseta a vida(problema visual, jogador volta com a vida a menos)
         if (statusDoJogador != null)
         {
             statusDoJogador.vidaAtual = statusDoJogador.vidaMaxima;
         }
 
-        //Reinicia a contagem da partitura da IA
         indiceAtual = 0; 
         faseAtiva = true; 
     }
-
+    public void ResetarDiretor()
+    {
+        indiceAtual = 0;
+        if (musica != null) musica.time = 0f;
+    }
     private void CalcularDificuldadeDinamica()
     {
         if (statusDoJogador == null) return;
@@ -172,7 +198,6 @@ public class DiretorDeDesafios : MonoBehaviour
             case 31: StartCoroutine(Desafio_OndasCruzadas()); break;
             case 32: StartCoroutine(Desafio_VentoForteEsquerda()); break;
             case 33: StartCoroutine(Desafio_VentoForteDireita()); break;
-            case 34: StartCoroutine(Desafio_PisadasDeGigante()); break;
             case 35: StartCoroutine(Desafio_LaserPulsante()); break;
             case 36: StartCoroutine(Desafio_CirculoFechando()); break;
             case 37: StartCoroutine(Desafio_CruzInvertida()); break;
@@ -203,6 +228,7 @@ public class DiretorDeDesafios : MonoBehaviour
             posicoes[i] = new Vector2(Random.Range(-7f, 7f), Random.Range(-4f, 4f));
             CriarObstaculo(prefabCirculo, posicoes[i], ObstaculoAvancado.TipoMovimento.Inchar, Vector2.zero, 8f, 1f, ObstaculoAvancado.TipoEntrada.FadeIn, 0f, true);
         }
+        // USAMOS REALTIME PARA O AVISO NÃO VAZAR NO PAUSE
         yield return new WaitForSeconds(1f); 
         for (int i = 0; i < quantidade; i++) {
             CriarObstaculo(prefabCirculo, posicoes[i], ObstaculoAvancado.TipoMovimento.Inchar, Vector2.zero, 12f, 0.4f, ObstaculoAvancado.TipoEntrada.Nenhum, 0f, false, 2f);
@@ -581,19 +607,6 @@ public class DiretorDeDesafios : MonoBehaviour
         for(int i=0; i<10; i++){
             CriarObstaculo(prefabTriangulo, new Vector2(12f, Random.Range(-4.5f, 4.5f)), ObstaculoAvancado.TipoMovimento.Reto, Vector2.left, Random.Range(18f, 25f), 2f, ObstaculoAvancado.TipoEntrada.Nenhum, 0f, false);
             yield return new WaitForSeconds(0.1f);
-        }
-    }
-
-    private IEnumerator Desafio_PisadasDeGigante()
-    {
-        for(int i=0; i<4; i++){
-            Vector2 alvo = GameObject.FindGameObjectWithTag("Player")?.transform.position ?? Vector2.zero;
-            GameObject gigante = CriarObstaculo(prefabQuadrado, alvo, ObstaculoAvancado.TipoMovimento.TremerAviso, Vector2.zero, 0f, 0.6f, ObstaculoAvancado.TipoEntrada.FadeIn, 0f, true);
-            if(gigante != null) gigante.transform.localScale = new Vector3(4f, 4f, 1f);
-            yield return new WaitForSeconds(0.6f);
-            GameObject giganteReal = CriarObstaculo(prefabQuadrado, alvo, ObstaculoAvancado.TipoMovimento.TremerAviso, Vector2.zero, 0f, 0.3f, ObstaculoAvancado.TipoEntrada.Nenhum, 0f, false);
-            if(giganteReal != null) giganteReal.transform.localScale = new Vector3(4f, 4f, 1f);
-            yield return new WaitForSeconds(0.2f);
         }
     }
 

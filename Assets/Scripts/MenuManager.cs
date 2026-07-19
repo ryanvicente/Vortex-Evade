@@ -29,9 +29,12 @@ public class MenuManager : MonoBehaviour
         SceneManager.LoadScene(nomeDaCena);
     }
 
-    public void SairDoJogo()
+    public void BotaoSair() 
     {
-        Debug.Log("O jogo foi fechado!");
-        Application.Quit();
+        #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false; 
+        #else
+            Application.Quit(); 
+        #endif
     }
 }

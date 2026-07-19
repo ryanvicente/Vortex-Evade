@@ -17,23 +17,30 @@ public class JogadorVida : MonoBehaviour
     [Header("A Tela do Jogo (UI)")]
     public Text textoDeVida; 
 
+    [Header("Efeitos de Morte Dramática")]
+    [Tooltip("Arraste o Particle System de explosão aqui")]
+    public ParticleSystem particulasExplosao;
+    [Tooltip("Arraste o AudioSource que vai tocar a explosão")]
+    public AudioSource audioSourceMorte;
+    [Tooltip("Coloque o seu arquivo de som .mp3/.wav de 8-bit aqui")]
+    public AudioClip somExplosao8Bit;
+    [Tooltip("Quantos segundos a tela vai esperar antes de dar Game Over?")]
+    public float tempoParaGameOver = 1.5f;
+
     private bool intocavel = false;
     private SpriteRenderer meuSpriteRenderer;
     private Vector3 escalaOriginal; 
 
-    // Variáveis para salvar a Hitbox original
     private Collider2D meuColisor;
     private float raioOriginalColisor;
     private Vector2 tamanhoOriginalColisor;
 
-    // A CONEXÃO COM O SCRIPT DE MOVIMENTO!
     private PlayerController meuControle;
 
     void Start()
     {
         vidaAtual = vidaMaxima;
         meuControle = GetComponent<PlayerController>();
-
         meuSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
         escalaOriginal = transform.localScale; 
         
@@ -45,21 +52,29 @@ public class JogadorVida : MonoBehaviour
 
         AtualizarVisualCompleto(); 
         AtualizarTelaUI(); 
+
+        if (meuControle != null) meuControle.enabled = true;
+        if (meuColisor != null) meuColisor.enabled = true;
+        if (meuSpriteRenderer != null) meuSpriteRenderer.enabled = true;
     }
 
-    void OnTriggerEnter2D(Collider2D hit)
+void OnTriggerEnter2D(Collider2D hit)
     {
-        // Lê a variável "isInvincible" do script PlayerController
         bool imunePeloDash = (meuControle != null && meuControle.isInvincible);
 
-        // Se bater no inimigo, NÃO tiver tomado dano recente e NÃO estiver no meio do Dash...
         if (hit.CompareTag("Inimigo") && !intocavel && !imunePeloDash)
         {
             TomarDano();
+            
+            if (vidaAtual > 0)
+            {
+                // Voltou ao normal, chamando apenas o impacto
+                GetComponent<EfeitosDeImpacto>().ReceberImpacto();
+            }
         }
     }
 
-public void TomarDano()
+    public void TomarDano()
     {
         vidaAtual--;
         AtualizarTelaUI(); 
@@ -69,9 +84,22 @@ public void TomarDano()
         {
             if (textoDeVida != null) textoDeVida.text = "VOCÊ FOI DESTRUÍDO!";
             
-            TelaDeDerrota.instancia.AcionarGameOver(); 
-            
-            gameObject.SetActive(false); 
+            // O Jogador "some" da tela (mas continua rodando os códigos)
+            if (meuControle != null) meuControle.enabled = false;
+            if (meuColisor != null) meuColisor.enabled = false;
+            if (meuSpriteRenderer != null) meuSpriteRenderer.enabled = false;
+
+            // Dispara as partículas nativas
+            if (particulasExplosao != null) particulasExplosao.Play();
+
+            // Toca o som de explosão de 8-bit
+            if (audioSourceMorte != null && somExplosao8Bit != null)
+            {
+                audioSourceMorte.PlayOneShot(somExplosao8Bit);
+            }
+
+            // Inicia a contagem regressiva para a tela de derrota
+            StartCoroutine(AguardarEChamarGameOver()); 
         }
         else
         {
@@ -79,11 +107,19 @@ public void TomarDano()
         }
     }
 
+    private IEnumerator AguardarEChamarGameOver()
+    {
+        // Deixa o jogador curtir a explosão rolando na tela
+        yield return new WaitForSeconds(tempoParaGameOver);
+        
+        // congela tudo na tela de derrota
+        TelaDeDerrota.instancia.AcionarGameOver();
+    }
+
     private void AtualizarVisualCompleto()
     {
         if (meuSpriteRenderer == null) return;
 
-        // TROCA DE IMAGEM
         if (vidaAtual >= 3)
             meuSpriteRenderer.sprite = imagemVidaCompleta;
         else if (vidaAtual == 2)
@@ -91,12 +127,10 @@ public void TomarDano()
         else if (vidaAtual == 1)
             meuSpriteRenderer.sprite = imagemDanoCritico;
 
-        // ENCOLHIMENTO VISUAL
         float porcentagemVida = (float)vidaAtual / vidaMaxima;
         float fatorEncolhimento = Mathf.Max(porcentagemVida, 0.5f); 
         transform.localScale = escalaOriginal * fatorEncolhimento;
 
-        // COMPENSAÇÃO DA HITBOX
         if (meuColisor != null)
         {
             if (meuColisor is CircleCollider2D circulo)
@@ -128,5 +162,21 @@ public void TomarDano()
             meuSpriteRenderer.enabled = true;
             
         intocavel = false;
+    }
+
+    public void ReviverJogador()
+    {
+        vidaAtual = vidaMaxima;
+        intocavel = false;
+        
+        if (meuControle != null) meuControle.enabled = true;
+        if (meuColisor != null) meuColisor.enabled = true;
+        if (meuSpriteRenderer != null) meuSpriteRenderer.enabled = true;
+        
+        // Desliga a explosão caso tenha sobrado alguma partícula voando
+        if (particulasExplosao != null) particulasExplosao.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        
+        AtualizarVisualCompleto();
+        AtualizarTelaUI();
     }
 }
